@@ -1,5 +1,5 @@
 import { useIsFetching, useIsMutating } from '@tanstack/react-query';
-import { useStore } from 'jotai';
+import { useAtomValue, useStore } from 'jotai';
 import { Upload } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -7,10 +7,11 @@ import { printReport } from '@/lib/analysis/print-report';
 import { reportFileName } from '@/lib/analysis/report';
 import { analysisMutations } from '@/lib/api/analysis/queries';
 import type { IndicatorsRiesgo } from '@/lib/api/metadata/schemas';
+import { summaryEditingAtom } from '@/store/report';
 
 /**
- * Exportar informe: prints the page as the report, once the indicators have loaded and
- * any summary in flight is done.
+ * Exportar informe: prints the page as the report, once the indicators have loaded, any
+ * summary in flight is done and the summary is not being edited.
  */
 export function ExportReportButton({
   riesgo,
@@ -26,7 +27,9 @@ export function ExportReportButton({
   // A report printed mid-generation would go out without the summary: wait for it.
   const generatingSummary =
     useIsMutating({ mutationKey: analysisMutations.summary().mutationKey }) > 0;
-  const blocked = blockedReason(loadingIndicators, generatingSummary);
+  // Mid-edit, the summary on the page is not the one the analyst means to print yet.
+  const editingSummary = useAtomValue(summaryEditingAtom);
+  const blocked = blockedReason(loadingIndicators, generatingSummary, editingSummary);
 
   return (
     <Button
@@ -42,8 +45,13 @@ export function ExportReportButton({
 }
 
 /** Why the report cannot go out yet, as the button's title; `undefined` when it can. */
-function blockedReason(loadingIndicators: boolean, generatingSummary: boolean) {
+function blockedReason(
+  loadingIndicators: boolean,
+  generatingSummary: boolean,
+  editingSummary: boolean,
+) {
   if (loadingIndicators) return 'Espere a que terminen de cargar los indicadores';
   if (generatingSummary) return 'Espere a que termine el resumen del análisis';
+  if (editingSummary) return 'Termine de editar el resumen';
   return undefined;
 }

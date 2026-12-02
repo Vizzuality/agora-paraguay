@@ -371,6 +371,98 @@ test('Generar resumen asks for the open selection, starts over on a new crop, th
   ]);
 });
 
+test('the summary can be edited before the export, and Reintentar asks before dropping the edits', async ({
+  page,
+}) => {
+  let summaries = 0;
+  await analyseOnRedesign(page, '/analisis/productivo', (target) =>
+    target.route(
+      (url) => url.pathname === '/api/parcels/analysis/summary/',
+      (route) => {
+        summaries += 1;
+        return route.fulfill({
+          contentType: 'text/markdown',
+          body: `## Resumen ${summaries}\n\nProducción **estable** en la parcela.`,
+        });
+      },
+    ),
+  );
+  await loginAtGate(page);
+  await page.getByRole('button', { name: 'Generar resumen' }).click();
+
+  const card = page.getByRole('region', { name: 'Resumen del análisis' });
+  const text = card.getByRole('textbox', { name: 'Resumen del análisis' });
+  const exportButton = page.getByRole('button', { name: 'Exportar informe' }).first();
+  await expect(card.getByRole('heading', { name: 'Resumen 1' })).toBeVisible();
+  // Read only until Editar.
+  await expect(text).toHaveCount(0);
+  await expect(card.getByText('Editado')).toHaveCount(0);
+
+  // Editing: only Cancelar and Listo, and no export until it ends.
+  await card.getByRole('button', { name: 'Editar' }).click();
+  await expect(text).toBeFocused();
+  await expect(card.getByRole('button', { name: 'Reintentar' })).toHaveCount(0);
+  await expect(exportButton).toBeDisabled();
+  await expect(exportButton).toHaveAttribute('title', 'Termine de editar el resumen');
+  await page.keyboard.type(' Revisado.');
+  await expect(text).toContainText('en la parcela. Revisado.');
+
+  // Cancelar puts back the text as it was when Editar was pressed.
+  await card.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(text).toHaveCount(0);
+  await expect(card).toContainText('Producción estable en la parcela.');
+  await expect(card).not.toContainText('Revisado');
+  await expect(card.getByText('Editado')).toHaveCount(0);
+  await expect(exportButton).toBeEnabled();
+
+  // Listo keeps the edit, formatting included, and marks the summary as edited.
+  await card.getByRole('button', { name: 'Editar' }).click();
+  await page.keyboard.type(' Revisado.');
+  await card.getByRole('button', { name: 'Listo' }).click();
+  await expect(card).toContainText('Producción estable en la parcela. Revisado.');
+  await expect(card.locator('strong')).toHaveText('estable');
+  await expect(card.getByText('Editado')).toBeVisible();
+
+  // The report prints the edited text, without the on-screen mark.
+  await page.emulateMedia({ media: 'print' });
+  await expect(card).toContainText('en la parcela. Revisado.');
+  await expect(card.getByText('Editado')).toBeHidden();
+  await page.emulateMedia({ media: 'screen' });
+
+  // Reintentar asks first: kept on Cancelar, replaced by a new summary on confirm.
+  await card.getByRole('button', { name: 'Reintentar' }).click();
+  const confirm = page.getByRole('alertdialog', { name: '¿Generar un nuevo resumen?' });
+  await confirm.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(confirm).toBeHidden();
+  expect(summaries).toBe(1);
+  await expect(card).toContainText('Revisado.');
+
+  await card.getByRole('button', { name: 'Reintentar' }).click();
+  await confirm.getByRole('button', { name: 'Generar nuevo resumen' }).click();
+  await expect(card.getByRole('heading', { name: 'Resumen 2' })).toBeVisible();
+  await expect(card).not.toContainText('Revisado');
+  await expect(card.getByText('Editado')).toHaveCount(0);
+
+  // Unedited, Reintentar asks nothing.
+  await card.getByRole('button', { name: 'Reintentar' }).click();
+  await expect(card.getByRole('heading', { name: 'Resumen 3' })).toBeVisible();
+});
+
+test('a summary emptied by its edit stays out of the report', async ({ page }) => {
+  await analyseOnRedesign(page, '/analisis/productivo');
+  await loginAtGate(page);
+  await page.getByRole('button', { name: 'Generar resumen' }).click();
+
+  const card = page.getByRole('region', { name: 'Resumen del análisis' });
+  await card.getByRole('button', { name: 'Editar' }).click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.press('Delete');
+  await card.getByRole('button', { name: 'Listo' }).click();
+
+  await page.emulateMedia({ media: 'print' });
+  await expect(card).toBeHidden();
+});
+
 test('Restablecer contraseña leaves the login modal for its page, and Iniciar sesión brings the modal back', async ({
   page,
 }) => {
