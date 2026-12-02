@@ -13,7 +13,7 @@ import { activeParcelIdAtom, selectedIndicatorIdsAtom } from '@/store/analysis';
 /**
  * What a riesgo page renders for the hero's open tab (`activeParcelIdAtom`): the parcel
  * behind the tab — or, under Todas, the set combined (`combinedParcel`) — and one widget
- * per indicator the picker shows, in metadata order, with its description resolved.
+ * per indicator the picker shows (`shown`), in metadata order, with its description resolved.
  * Changing the picker or the hero filters re-runs the analysis (`useAnalysis`); the
  * previous widgets stay until the new answer lands. The answer is matched by id, since the
  * backend need not echo the parcels in request order. Reads atoms, so callers render
@@ -48,5 +48,15 @@ export function useRiesgoWidgets(riesgo: Riesgo) {
     year: filters?.[YEAR_FILTER_ID],
   }).map((widget) => ({ ...widget, description: describe(widget.description) }));
 
-  return { analysis, indicators, indicatorsError, parcelIds, parcel, scope, widgets, describe };
+  return {
+    analysis,
+    indicators,
+    indicatorsError,
+    parcelIds,
+    parcel,
+    scope,
+    shown,
+    widgets,
+    describe,
+  };
 }

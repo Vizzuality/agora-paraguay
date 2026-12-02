@@ -266,6 +266,26 @@ with its unit; then any column the metadata does not claim, under its own column
 Indicator descriptions behind the info icon (all widgets) are run through `describeWithFilters`:
 `{'id': 'date'}` in a description reads as the hero's current value for that filter.
 
+### Report annex (`ReportAnnex`)
+
+The printed report (Exportar informe) ends with an **Anexo**, on a page of its own after the
+attribution line: each shown indicator's name and description, the same text as its info
+button (same field, same `describeWithFilters`). Built by `reportAnnex`
+(`src/lib/analysis/report-annex.ts`), print-only, in two columns:
+
+- **Which indicators:** the checklist's selection (`shown`: Personalizar indicadores, else
+  the API defaults, after the crop filter), whether or not they drew a card. Not the
+  general-info facts.
+- **Order:** one entry per checklist row, grouped and ordered as the checklist does
+  (`pickerSections`): untitled, then historic, then projected.
+- **Projection:** one entry per crop, named like its checklist row, with a paragraph per
+  scenario (Neutro, Optimista, Pesimista; `projection.scenarios` in `platform-metadata.json`)
+  from the 5-year indicator's text, falling back to the 10-year one.
+- **Shared texts:** indicators with the same text (after trimming), such as a 5-year and a
+  10-year horizon, print it once under all their names.
+- **No text:** an indicator without a description is left out; with none at all, no annex
+  prints.
+
 ### Colour tokens
 
 | Tone       | Token            | Used by                                                        |

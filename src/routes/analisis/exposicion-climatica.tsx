@@ -3,8 +3,10 @@ import { useAtomValue } from 'jotai';
 
 import { AnalysisActions } from '@/components/analysis-actions';
 import { DistrictPanel } from '@/components/district-panel';
+import { ReportAnnex } from '@/components/report-annex';
 import { ReportFooter } from '@/components/report-footer';
 import { ExposureMapCard } from '@/components/settings/exposure-area-setting';
+import { useExposureWidgets } from '@/lib/analysis/use-exposure-widgets';
 import { pageHead } from '@/lib/page-title';
 import { selectedDistrictAtom } from '@/store/exposure';
 
@@ -37,9 +39,17 @@ function ExposureContent() {
     <>
       <DistrictPanel />
       <ReportFooter />
+      <ExposureReportAnnex />
       <AnalysisActions riesgo="exposicion_climatica" />
     </>
   );
+}
+
+/** The report's Anexo for the indicators the district panel shows. */
+function ExposureReportAnnex() {
+  const { shown } = useExposureWidgets();
+
+  return <ReportAnnex indicators={shown} />;
 }
 
 /** The map card's footprint before hydration, inert. */
