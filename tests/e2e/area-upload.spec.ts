@@ -34,7 +34,7 @@ async function upload(page: Page, fixture: string) {
 test.beforeEach(async ({ page }) => {
   await stubBasemap(page);
   await stubAnalysisApi(page);
-  await page.goto(cameraUrl(PARAGUAY_VIEW_STATE, '/analisis/sanitario'));
+  await page.goto(cameraUrl(PARAGUAY_VIEW_STATE, '/analisis/fitosanitario'));
 
   // Terra Draw starts on the style's `load` event; Subir archivo is disabled until it has.
   await expect(controls(page).upload).toBeEnabled();

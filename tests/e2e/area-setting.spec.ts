@@ -10,7 +10,7 @@ import { savedAnalysedParcelCount } from './fixtures/saved-selection';
 // Farm scale, where the test triangle is a few farms rather than a department.
 const FARM_SCALE_URL_SANITARIO = cameraUrl(
   { ...PARAGUAY_VIEW_STATE, zoom: 12 },
-  '/analisis/sanitario',
+  '/analisis/fitosanitario',
 );
 
 // Canvas-relative, inside the content column's map.
@@ -58,7 +58,7 @@ test('draws an area, analyses it, and edits the parcels back', async ({ page }) 
   // Todas is the picker's value; its button shows only once one parcel is open.
   await expect(section.getByRole('combobox', { name: 'Parcela' })).toHaveText('Todas');
   await expect(section.getByRole('button', { name: 'Todas' })).toHaveCount(0);
-  await expect(page).toHaveURL(/\/analisis\/sanitario/);
+  await expect(page).toHaveURL(/\/analisis\/fitosanitario/);
 
   // Nuevo análisis goes back to the selection with the parcels kept.
   await section.getByRole('button', { name: 'Nuevo análisis' }).click();
@@ -114,7 +114,7 @@ test('after a reload the mini map shows a loader, not the drawn area, until the 
   await expect(area(page).getByRole('combobox', { name: 'Parcela' })).toBeVisible();
 });
 
-test('the logo goes home, and Riesgo sanitario still has the parcels, as Nuevo análisis', async ({
+test('the logo goes home, and Riesgo fitosanitario still has the parcels, as Nuevo análisis', async ({
   page,
 }) => {
   const section = area(page);
@@ -130,13 +130,13 @@ test('the logo goes home, and Riesgo sanitario still has the parcels, as Nuevo a
   // time, so it may ride along in the URL.
   await expect(page).toHaveURL(/\/(\?|$)/);
 
-  // Back on Riesgo sanitario, the map returns with the parcels still selected, ready to
+  // Back on Riesgo fitosanitario, the map returns with the parcels still selected, ready to
   // analyse again.
   await page
     .getByRole('navigation', { name: 'Tipos de análisis' })
-    .getByRole('link', { name: /Riesgo sanitario/ })
+    .getByRole('link', { name: /Riesgo fitosanitario/ })
     .click();
-  await expect(page).toHaveURL(/\/analisis\/sanitario(\?|$)/);
+  await expect(page).toHaveURL(/\/analisis\/fitosanitario(\?|$)/);
   await expect(section.getByRole('combobox', { name: 'Parcela' })).toHaveCount(0);
   await expect(section.getByRole('button', { name: 'Analizar' })).toBeEnabled();
   await expect(page.getByRole('main').locator('canvas.maplibregl-canvas')).toBeVisible();
@@ -200,7 +200,7 @@ test('Identificador de análisis holds for the session, and a cleared selection 
   await types.getByRole('link', { name: 'Exposición climática' }).click();
   await expect(page).toHaveURL(/\/analisis\/exposicion-climatica/);
   await expect(await openIdentifier()).toHaveValue('123456ABC');
-  await types.getByRole('link', { name: 'Riesgo sanitario' }).click();
+  await types.getByRole('link', { name: 'Riesgo fitosanitario' }).click();
   // A reload, back at farm scale: the links drop the camera, and a drawing on the
   // country-wide opening view would be larger than an analysis allows.
   await page.goto(FARM_SCALE_URL_SANITARIO);

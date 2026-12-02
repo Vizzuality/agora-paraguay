@@ -54,8 +54,10 @@ function card(page: Page, name: string) {
   return page.getByRole('main').getByRole('heading', { name }).locator('..').locator('..');
 }
 
-test('Riesgo sanitario shows its widgets in the content column once analysed', async ({ page }) => {
-  await analyseOnRedesign(page, '/analisis/sanitario');
+test('Riesgo fitosanitario shows its widgets in the content column once analysed', async ({
+  page,
+}) => {
+  await analyseOnRedesign(page, '/analisis/fitosanitario');
 
   // Under Todas the disease card counts the parcels per class: indices 3 and 1 put one
   // parcel in Severo and one in Sin riesgo.
@@ -97,7 +99,7 @@ test('Riesgo sanitario shows its widgets in the content column once analysed', a
 test('the report footer closes the printed dashboard only, naming the identifier', async ({
   page,
 }) => {
-  await analyseOnRedesign(page, '/analisis/sanitario');
+  await analyseOnRedesign(page, '/analisis/fitosanitario');
   const types = page.getByRole('region', { name: 'ID y tipo de análisis' });
   await types.getByRole('button', { name: /ID y tipo de análisis/ }).click();
   await types.getByRole('textbox', { name: 'Identificador de análisis' }).fill('123456ABC');
@@ -117,7 +119,7 @@ test('the report footer closes the printed dashboard only, naming the identifier
 test('the report ends with an annex of the shown indicators, as their info buttons say them', async ({
   page,
 }) => {
-  await analyseOnRedesign(page, '/analisis/sanitario');
+  await analyseOnRedesign(page, '/analisis/fitosanitario');
 
   // The info button's text, filter reference resolved, is what the annex prints.
   const rust = card(page, 'Phakopsora pachyrhizi');
@@ -144,7 +146,7 @@ test('the report ends with an annex of the shown indicators, as their info butto
 
 test('the analysis runs with the default filters, and each change re-runs it', async ({ page }) => {
   const bodies = recordAnalyses(page);
-  await analyseOnRedesign(page, '/analisis/sanitario');
+  await analyseOnRedesign(page, '/analisis/fitosanitario');
 
   // One POST with soy and our default dates.
   await expect.poll(() => bodies.length).toBe(1);
@@ -156,7 +158,7 @@ test('the analysis runs with the default filters, and each change re-runs it', a
   expect(bodies[0].indicators).toContain('asian_rust');
 
   // Each page names its tab.
-  await expect(page).toHaveTitle('Riesgo sanitario · AGORA');
+  await expect(page).toHaveTitle('Riesgo fitosanitario · AGORA');
 
   const filters = await openFilters(page);
   const cultivo = filters.getByRole('combobox', { name: 'Tipo de cultivo' });
@@ -193,7 +195,7 @@ test('the analysis runs with the default filters, and each change re-runs it', a
 test('Tipo de cultivo offers rice or soy, never Todos, even when the parcels grew both', async ({
   page,
 }) => {
-  await analyseOnRedesign(page, '/analisis/sanitario', (target) =>
+  await analyseOnRedesign(page, '/analisis/fitosanitario', (target) =>
     stubFilterParcels(target, { [WEST_PARCEL_ID]: 'Soja', [EAST_PARCEL_ID]: 'Arroz' }),
   );
 
@@ -206,7 +208,7 @@ test('Personalizar indicadores drops an indicator from the analysis and its card
   page,
 }) => {
   const bodies = recordAnalyses(page);
-  await analyseOnRedesign(page, '/analisis/sanitario');
+  await analyseOnRedesign(page, '/analisis/fitosanitario');
   await expect(card(page, 'Phakopsora pachyrhizi')).toBeVisible();
 
   await page
@@ -236,7 +238,7 @@ test('Personalizar indicadores drops an indicator from the analysis and its card
 
 test('says why when the indicator list cannot be loaded', async ({ page }) => {
   // The proxy's answer when the API is down, with the reason in the body.
-  await analyseOnRedesign(page, '/analisis/sanitario', (target) =>
+  await analyseOnRedesign(page, '/analisis/fitosanitario', (target) =>
     target.route(
       (url) => url.pathname === '/api/parcels/indicators',
       (route) =>
@@ -257,7 +259,7 @@ test('says why when the indicator list cannot be loaded', async ({ page }) => {
 test('shows a loader while a filter change re-runs the analysis', async ({ page }) => {
   let release: () => void = () => {};
   let held = Promise.resolve();
-  await analyseOnRedesign(page, '/analisis/sanitario', (target) =>
+  await analyseOnRedesign(page, '/analisis/fitosanitario', (target) =>
     target.route('**/api/parcels/analysis/diseases/', async (route) => {
       await held;
       await route.fallback();
@@ -295,7 +297,7 @@ test('the first analysis waits in a bordered frame that ends inside the window, 
 }) => {
   let release: () => void = () => {};
   const held = new Promise<void>((resolve) => (release = resolve));
-  await analyseOnRedesign(page, '/analisis/sanitario', (target) =>
+  await analyseOnRedesign(page, '/analisis/fitosanitario', (target) =>
     target.route('**/api/parcels/analysis/diseases/', async (route) => {
       await held;
       await route.fallback();
@@ -323,7 +325,7 @@ test('the first analysis waits in a bordered frame that ends inside the window, 
 });
 
 test('the login backdrop dims the widgets as well as the sidebar', async ({ page }) => {
-  await analyseOnRedesign(page, '/analisis/sanitario');
+  await analyseOnRedesign(page, '/analisis/fitosanitario');
   const rust = card(page, 'Phakopsora pachyrhizi');
   await expect(rust).toBeVisible();
 
@@ -357,13 +359,13 @@ test('Exportar informe prints sanitario as its report, the map as an image', asy
     window.print = () => {};
   });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await analyseOnRedesign(page, '/analisis/sanitario');
+  await analyseOnRedesign(page, '/analisis/fitosanitario');
   await expect(card(page, 'Phakopsora pachyrhizi')).toBeVisible();
 
   const main = page.getByRole('main');
   await main.getByRole('button', { name: 'Exportar informe' }).first().click();
   await expect(page.locator('html.paper-layout')).toHaveCount(1);
-  await expect(page).toHaveTitle(/^agora-sanitario-\d{4}-\d{2}-\d{2}$/);
+  await expect(page).toHaveTitle(/^agora-fitosanitario-\d{4}-\d{2}-\d{2}$/);
 
   // The settings stack above the content, which takes the paper's width.
   const settings = page.getByRole('complementary', { name: 'Configuración' });
@@ -393,10 +395,10 @@ test('Exportar informe prints sanitario as its report, the map as an image', asy
 test('the report is titled, with its Identificador de análisis once one is entered', async ({
   page,
 }) => {
-  await analyseOnRedesign(page, '/analisis/sanitario');
+  await analyseOnRedesign(page, '/analisis/fitosanitario');
   // The title row: not the hidden <h1>, nor the info card that shares its text.
   const row = page.locator('[data-slot="report-title"]');
-  const title = row.locator('p', { hasText: /^Riesgo sanitario$/ });
+  const title = row.locator('p', { hasText: /^Riesgo fitosanitario$/ });
 
   // On screen the heading stays hidden: the title row is the report's.
   await expect(title).toBeHidden();

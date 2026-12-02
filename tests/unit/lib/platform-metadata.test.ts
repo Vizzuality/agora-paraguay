@@ -27,7 +27,7 @@ describe('platform metadata', () => {
   it('keeps the analysis types in display order: exposure, then the risks', () => {
     expect(ANALYSIS_TYPES.map(({ label }) => label)).toEqual([
       'Exposición climática',
-      'Riesgo sanitario',
+      'Riesgo fitosanitario',
       'Riesgo productivo',
     ]);
   });

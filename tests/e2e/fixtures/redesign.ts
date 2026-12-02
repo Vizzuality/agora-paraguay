@@ -19,7 +19,7 @@ const POLYGON = [
  */
 export async function analyseOnRedesign(
   page: Page,
-  path: '/analisis/sanitario' | '/analisis/productivo',
+  path: '/analisis/fitosanitario' | '/analisis/productivo',
   override?: (page: Page) => Promise<unknown>,
 ) {
   await stubBasemap(page);

@@ -14,11 +14,11 @@ describe('analysisTypeSummary', () => {
   });
 
   it('ignores an identifier of blanks', () => {
-    expect(analysisTypeSummary('   ', 'Riesgo sanitario')).toBe('Riesgo sanitario');
+    expect(analysisTypeSummary('   ', 'Riesgo fitosanitario')).toBe('Riesgo fitosanitario');
   });
 
   it('trims the identifier', () => {
-    expect(analysisTypeSummary(' P-7 ', 'Riesgo sanitario')).toBe('P-7 - Riesgo sanitario');
+    expect(analysisTypeSummary(' P-7 ', 'Riesgo fitosanitario')).toBe('P-7 - Riesgo fitosanitario');
   });
 
   it('shows nothing off the analysis pages without an identifier', () => {
