@@ -5,6 +5,7 @@ import { AnalysisPanel } from '@/components/analysis-panel';
 import { AnalysisStatus } from '@/components/analysis-status';
 import { AnalysisWidgetCard } from '@/components/analysis-widget-card';
 import { GeneralInfoCard } from '@/components/general-info-card';
+import { ReportAnnex } from '@/components/report-annex';
 import { ReportFooter } from '@/components/report-footer';
 import { WidgetGrid } from '@/components/widget-grid';
 import {
@@ -28,7 +29,7 @@ import { cn } from '@/lib/utils';
  * stands alone, titled in itself.
  */
 export function ProductivoWidgets() {
-  const { analysis, indicators, indicatorsError, parcel, scope, widgets, describe } =
+  const { analysis, indicators, indicatorsError, parcel, scope, shown, widgets, describe } =
     useRiesgoWidgets('productivo');
 
   const info = generalInfo(parcel, indicators, 'productivo', scope).map((row) => ({
@@ -69,6 +70,7 @@ export function ProductivoWidgets() {
         </AnalysisPanel>
       )}
       {analysis.data && <ReportFooter />}
+      {analysis.data && <ReportAnnex indicators={shown} describe={describe} />}
       {analysis.data && <AnalysisActions riesgo="productivo" />}
     </div>
   );

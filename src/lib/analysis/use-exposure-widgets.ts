@@ -61,5 +61,5 @@ export function useExposureWidgets() {
     parcel,
   });
 
-  return { indicators, district, info, widgets };
+  return { indicators, district, info, shown, widgets };
 }

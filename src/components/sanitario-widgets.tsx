@@ -3,6 +3,7 @@ import { AnalysisPanel } from '@/components/analysis-panel';
 import { AnalysisStatus } from '@/components/analysis-status';
 import { AnalysisWidgetCard } from '@/components/analysis-widget-card';
 import { GeneralInfoCard } from '@/components/general-info-card';
+import { ReportAnnex } from '@/components/report-annex';
 import { ReportFooter } from '@/components/report-footer';
 import { WidgetGrid } from '@/components/widget-grid';
 import { generalInfo } from '@/lib/analysis/indicator-cards';
@@ -14,7 +15,7 @@ import { useRiesgoWidgets } from '@/lib/analysis/use-riesgo-widgets';
  * Shared by `/analisis/sanitario` and the redesign. Reads atoms: render inside `<ClientOnly>`.
  */
 export function SanitarioWidgets() {
-  const { analysis, indicators, indicatorsError, parcel, widgets, describe } =
+  const { analysis, indicators, indicatorsError, parcel, shown, widgets, describe } =
     useRiesgoWidgets('sanitario');
 
   const info = generalInfo(parcel, indicators, 'sanitario').map((row) => ({
@@ -37,8 +38,9 @@ export function SanitarioWidgets() {
           </WidgetGrid>
         </AnalysisPanel>
       )}
-      {/* The report's footer, then the actions again, once there is something to act on. */}
+      {/* The report's footer and annex, then the actions again, once there is something to act on. */}
       {analysis.data && <ReportFooter />}
+      {analysis.data && <ReportAnnex indicators={shown} describe={describe} />}
       {analysis.data && <AnalysisActions riesgo="sanitario" />}
     </div>
   );

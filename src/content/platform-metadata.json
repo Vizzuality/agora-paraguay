@@ -101,6 +101,20 @@
         "id": "H10",
         "name": "Horizonte 10 años"
       }
+    ],
+    "scenarios": [
+      {
+        "id": "MID",
+        "name": "Neutro"
+      },
+      {
+        "id": "HIGH",
+        "name": "Optimista"
+      },
+      {
+        "id": "LOW",
+        "name": "Pesimista"
+      }
     ]
   },
   "parcels": {
@@ -122,6 +136,8 @@
   },
   "report": {
     "attribution_lead": "Resultados generados mediante la plataforma AGORA para",
-    "hectares_label": "Hectáreas"
+    "hectares_label": "Hectáreas",
+    "annex_title": "Anexo",
+    "annex_subtitle": "Descripción de los indicadores"
   }
 }

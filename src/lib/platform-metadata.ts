@@ -67,12 +67,19 @@ const platformMetadataSchema = z.object({
     baseline_label: z.string().min(1),
     // The ids are the scenario columns' infix (`MID_H5_soja`), so only these two exist.
     horizons: z.array(z.object({ id: z.enum(['H5', 'H10']), name: z.string().min(1) })),
+    // The scenario columns' prefix (`MID_H5_soja`), in the order the report lists them.
+    scenarios: z.array(z.object({ id: z.enum(['LOW', 'MID', 'HIGH']), name: z.string().min(1) })),
   }),
   parcels: z.object({
     legend_items: z.array(z.object({ id: z.string().min(1), label: z.string().min(1) })),
     legend_note: z.string().nullable(),
   }),
-  report: z.object({ attribution_lead: z.string().min(1), hectares_label: z.string().min(1) }),
+  report: z.object({
+    attribution_lead: z.string().min(1),
+    hectares_label: z.string().min(1),
+    annex_title: z.string().min(1),
+    annex_subtitle: z.string().min(1),
+  }),
 });
 
 export type AnalysisTypeId = z.infer<typeof analysisTypeSchema>['id'];
@@ -157,16 +164,19 @@ export const CROP_NAMES = textById(
 );
 export const ALL_CROPS_LABEL = METADATA.crops.all_label;
 
-/** The projection chart's copy: its title, its picker row, its base point and horizons. */
+/** The projection chart's copy: its title, its picker row, its base point, horizons and scenarios. */
 export const PROJECTION_TEXT = {
   title: METADATA.projection.title,
   pickerName: METADATA.projection.picker_name,
   baselineLabel: METADATA.projection.baseline_label,
   horizons: METADATA.projection.horizons.map(({ id, name }) => ({ key: id, label: name })),
+  scenarios: METADATA.projection.scenarios.map(({ id, name }) => ({ key: id, label: name })),
 };
 
-/** The printed report's attribution lead and area row label. */
+/** The printed report's attribution lead, area row label and annex heading. */
 export const REPORT_TEXT = {
   attributionLead: METADATA.report.attribution_lead,
   hectaresLabel: METADATA.report.hectares_label,
+  annexTitle: METADATA.report.annex_title,
+  annexSubtitle: METADATA.report.annex_subtitle,
 };

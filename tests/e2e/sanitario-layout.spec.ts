@@ -114,6 +114,34 @@ test('the report footer closes the printed dashboard only, naming the identifier
   await expect(footer.locator('em').last()).toHaveText(/^\d+ de \w+ de \d{4}$/);
 });
 
+test('the report ends with an annex of the shown indicators, as their info buttons say them', async ({
+  page,
+}) => {
+  await analyseOnRedesign(page, '/analisis/sanitario');
+
+  // The info button's text, filter reference resolved, is what the annex prints.
+  const rust = card(page, 'Phakopsora pachyrhizi');
+  await rust.getByRole('button', { name: 'Más información sobre Phakopsora pachyrhizi' }).click();
+  const tipText = (await page.getByRole('dialog').innerText()).trim();
+  expect(tipText).toMatch(/^Enfermedad favorecida .* previas a \d{2}\/\d{2}\/\d{4}\.$/);
+  await page.keyboard.press('Escape');
+
+  const main = page.getByRole('main');
+  const annex = main.getByRole('region', { name: 'Anexo' });
+  // Not on screen: it is the report's.
+  await expect(annex).toBeHidden();
+
+  await page.emulateMedia({ media: 'print' });
+  await expect(annex).toBeVisible();
+  await expect(annex.getByText('Descripción de los indicadores')).toBeVisible();
+  await expect(annex.getByRole('term')).toHaveText(['Phakopsora pachyrhizi']);
+  await expect(annex.getByRole('definition')).toHaveText([tipText]);
+  // On a page of its own, after the attribution.
+  await expect(annex).toHaveCSS('break-before', 'page');
+  const footer = main.getByText(/^Resultados generados mediante la plataforma AGORA/);
+  expect((await annex.boundingBox())!.y).toBeGreaterThan((await footer.boundingBox())!.y);
+});
+
 test('the analysis runs with the default filters, and each change re-runs it', async ({ page }) => {
   const bodies = recordAnalyses(page);
   await analyseOnRedesign(page, '/analisis/sanitario');
