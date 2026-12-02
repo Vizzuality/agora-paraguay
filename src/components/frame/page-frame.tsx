@@ -30,7 +30,7 @@ export function PageFrame({
           </aside>
         </div>
 
-        <main className="flex min-w-0 flex-1 flex-col gap-4 pb-10 lg:pt-10 print:pt-0 paper:pt-0">
+        <main className="flex min-w-0 flex-1 flex-col gap-4 pb-10 lg:pt-10 print:pt-0 print:pb-0 paper:pt-0">
           {children}
         </main>
       </div>
