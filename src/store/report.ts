@@ -14,3 +14,6 @@ export const reportMapAtom = atom<string | null>(null);
 
 /** When Exportar informe was pressed: the report's generation date. `null` before any. */
 export const reportGeneratedAtAtom = atom<Date | null>(null);
+
+/** True while the AI summary is being edited: the report waits for Listo or Cancelar. */
+export const summaryEditingAtom = atom(false);
