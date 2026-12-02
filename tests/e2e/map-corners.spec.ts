@@ -35,7 +35,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('the selection map keeps credits and scale top left, zoom bottom right', async ({ page }) => {
-  await page.goto('/analisis/sanitario');
+  await page.goto('/analisis/fitosanitario');
 
   await expectCorners(page, page.locator('.maplibregl-map').first());
 });
@@ -47,7 +47,7 @@ test('the panel map keeps credits and scale top left, zoom bottom right', async 
 });
 
 test('opening the credits covers the scale without moving it', async ({ page }) => {
-  await page.goto('/analisis/sanitario');
+  await page.goto('/analisis/fitosanitario');
   const map = page.locator('.maplibregl-map').first();
   const scale = map.locator('.maplibregl-ctrl-scale');
   const before = (await scale.boundingBox())!;

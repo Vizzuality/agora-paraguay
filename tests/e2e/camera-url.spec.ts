@@ -8,7 +8,7 @@ import { mapCanvas, panMap, stubBasemap } from './fixtures/map';
 // first camera write lands on that view.
 test('opens centred on Paraguay, without a development banner', async ({ page }) => {
   await stubBasemap(page);
-  await page.goto('/analisis/sanitario');
+  await page.goto('/analisis/fitosanitario');
   await expect(mapCanvas(page)).toBeVisible();
   await expect(page.getByText(/En desarrollo/)).toHaveCount(0);
 
@@ -30,7 +30,7 @@ test('opens centred on Paraguay, without a development banner', async ({ page })
  */
 test('panning twice keeps the camera URL well-formed', async ({ page }) => {
   await stubBasemap(page);
-  await page.goto('/analisis/sanitario');
+  await page.goto('/analisis/fitosanitario');
   await expect(mapCanvas(page)).toBeVisible();
 
   // Two moves, because the doubling only shows up once the URL already has params.

@@ -27,7 +27,7 @@ export const RISK_TABS: (AnalysisLink & { riesgo: Riesgo })[] = [
   {
     ...analysisTypeMetadata('sanitario'),
     riesgo: 'sanitario',
-    to: '/analisis/sanitario',
+    to: '/analisis/fitosanitario',
     icon: SanitaryRiskIcon,
   },
   {

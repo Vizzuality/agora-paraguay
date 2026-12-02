@@ -194,7 +194,11 @@ test('the footer leads to each analysis type', async ({ page }) => {
     .getByRole('contentinfo')
     .getByRole('navigation', { name: 'Tipos de análisis' })
     .getByRole('link');
-  await expect(links).toHaveText(['Exposición climática', 'Riesgo sanitario', 'Riesgo productivo']);
+  await expect(links).toHaveText([
+    'Exposición climática',
+    'Riesgo fitosanitario',
+    'Riesgo productivo',
+  ]);
 
   await links.filter({ hasText: 'Exposición climática' }).click();
   await expect(page).toHaveURL(/\/analisis\/exposicion-climatica$/);

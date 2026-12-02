@@ -32,7 +32,7 @@ function controls(page: Page) {
 }
 
 async function open(page: Page, zoom: number) {
-  await page.goto(cameraUrl({ ...PARAGUAY_VIEW_STATE, zoom }, '/analisis/sanitario'));
+  await page.goto(cameraUrl({ ...PARAGUAY_VIEW_STATE, zoom }, '/analisis/fitosanitario'));
   await expect(controls(page).draw).toBeEnabled();
   await expect(mapCanvas(page)).toBeVisible();
 }

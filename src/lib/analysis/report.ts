@@ -17,9 +17,16 @@ export function reportDate(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
+/** Each module's part of the file name: its id, except where the module was renamed. */
+const FILE_NAMES: Record<IndicatorsRiesgo, string> = {
+  sanitario: 'fitosanitario',
+  productivo: 'productivo',
+  exposicion_climatica: 'exposicion_climatica',
+};
+
 /** What the browser proposes as the file name: `agora-productivo-2026-10-09`. */
 export function reportFileName(riesgo: IndicatorsRiesgo, date: Date): string {
-  return `agora-${riesgo}-${reportDate(date)}`;
+  return `agora-${FILE_NAMES[riesgo]}-${reportDate(date)}`;
 }
 
 /** The date as the attribution writes it, in Spanish: `19 de noviembre de 2026`. */

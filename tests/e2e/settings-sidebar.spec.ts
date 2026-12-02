@@ -22,17 +22,21 @@ test('ID y tipo de análisis names the open type and switches between them', asy
   await heading.click();
 
   const types = section.getByRole('navigation', { name: 'Tipo de análisis' }).getByRole('link');
-  await expect(types).toHaveText(['Exposición climática', 'Riesgo sanitario', 'Riesgo productivo']);
+  await expect(types).toHaveText([
+    'Exposición climática',
+    'Riesgo fitosanitario',
+    'Riesgo productivo',
+  ]);
   await expect(types.filter({ hasText: 'Exposición climática' })).toHaveAttribute(
     'aria-current',
     'page',
   );
 
   // Choosing navigates, closes the section, and the closed heading carries the choice.
-  await types.filter({ hasText: 'Riesgo sanitario' }).click();
-  await expect(page).toHaveURL(/\/analisis\/sanitario$/);
+  await types.filter({ hasText: 'Riesgo fitosanitario' }).click();
+  await expect(page).toHaveURL(/\/analisis\/fitosanitario$/);
   await expect(heading).toHaveAttribute('aria-expanded', 'false');
-  await expect(heading).toContainText('Riesgo sanitario');
+  await expect(heading).toContainText('Riesgo fitosanitario');
 
   await heading.click();
   await types.filter({ hasText: 'Exposición climática' }).click();
@@ -44,7 +48,7 @@ test('ID y tipo de análisis names the open type and switches between them', asy
 test('the logo goes to the landing, whose cards lead to each analysis', async ({ page }) => {
   const section = page.getByRole('region', { name: 'ID y tipo de análisis' });
   await section.getByRole('button', { name: /ID y tipo de análisis/ }).click();
-  await section.getByRole('link', { name: 'Riesgo sanitario' }).click();
+  await section.getByRole('link', { name: 'Riesgo fitosanitario' }).click();
 
   await page.getByRole('banner').getByRole('link', { name: 'Inicio' }).click();
   await expect(page).toHaveURL(/\/$/);
@@ -53,8 +57,8 @@ test('the logo goes to the landing, whose cards lead to each analysis', async ({
   await expect(cards.first()).toContainText('Consulte por distrito');
   await expect(page.getByRole('textbox', { name: 'Identificador de análisis' })).toBeVisible();
 
-  await cards.filter({ hasText: 'Riesgo sanitario' }).click();
-  await expect(page).toHaveURL(/\/analisis\/sanitario/);
+  await cards.filter({ hasText: 'Riesgo fitosanitario' }).click();
+  await expect(page).toHaveURL(/\/analisis\/fitosanitario/);
 });
 
 test('closed, ID y tipo de análisis carries the identifier before the type', async ({ page }) => {

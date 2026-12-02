@@ -29,7 +29,7 @@
     },
     {
       "id": "sanitario",
-      "name": "Riesgo sanitario",
+      "name": "Riesgo fitosanitario",
       "description": "Consulte condiciones meteorológicas recientes que pueden favorecer enfermedades en cultivos de soja y arroz.",
       "requires_login": false,
       "intro": null
