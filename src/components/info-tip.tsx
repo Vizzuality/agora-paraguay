@@ -1,4 +1,5 @@
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { descriptionParts } from '@/lib/analysis/description-parts';
 import { cn } from '@/lib/utils';
 
 type InfoTipProps = {
@@ -26,8 +27,14 @@ export function InfoTip({ description, subject, className }: Readonly<InfoTipPro
           <InfoCircledIcon />
         </button>
       </PopoverTrigger>
-      <PopoverContent side="top" className="w-64 text-sm leading-5">
-        {description}
+      {/* The interpretation, when the text has one, reads as a paragraph of its own. */}
+      <PopoverContent side="top" className="flex w-64 flex-col gap-2 text-sm leading-5">
+        {descriptionParts(description).map(({ label, text }) => (
+          <p key={text}>
+            {label && <strong className="font-semibold">{label}: </strong>}
+            {text}
+          </p>
+        ))}
       </PopoverContent>
     </Popover>
   );

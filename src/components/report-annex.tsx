@@ -1,3 +1,4 @@
+import { descriptionParts } from '@/lib/analysis/description-parts';
 import { reportAnnex } from '@/lib/analysis/report-annex';
 import type { Indicators } from '@/lib/api/metadata/schemas';
 import { REPORT_TEXT } from '@/lib/platform-metadata';
@@ -11,8 +12,9 @@ type ReportAnnexProps = {
 
 /**
  * The report's Anexo, on paper only, after the attribution: what each shown indicator
- * means, as its info button says it (`reportAnnex`). Opens a page of its own and reads in
- * two columns; an entry never splits. Nothing prints when no shown indicator has a text.
+ * means, as its info button says it (`reportAnnex`), its interpretation set apart
+ * (`descriptionParts`). Opens a page of its own and reads in two columns; an entry never
+ * splits. Nothing prints when no shown indicator has a text.
  */
 export function ReportAnnex({ indicators, describe }: Readonly<ReportAnnexProps>) {
   const sections = indicators ? reportAnnex(indicators, describe) : [];
@@ -50,15 +52,23 @@ export function ReportAnnex({ indicators, describe }: Readonly<ReportAnnexProps>
                     {name}
                   </dt>
                 ))}
-                {paragraphs.map(({ label, text }) => (
-                  <dd
-                    key={label ?? text}
-                    className="mt-1 text-[12px] leading-[17.4px] break-words hyphens-auto whitespace-pre-line text-muted-foreground"
-                  >
-                    {label && <span className="text-foreground">{label}: </span>}
-                    {text}
-                  </dd>
-                ))}
+                {paragraphs.map(({ label: scenario, text }) =>
+                  // A scenario's name opens its text; an interpretation, its own paragraph.
+                  descriptionParts(text).map(({ label, text: part }, index) => (
+                    <dd
+                      key={`${scenario ?? ''}${index}`}
+                      className="mt-1 text-[12px] leading-[17.4px] break-words hyphens-auto whitespace-pre-line text-muted-foreground"
+                    >
+                      {scenario && index === 0 && (
+                        <span className="text-foreground">{scenario}: </span>
+                      )}
+                      {label && (
+                        <strong className="font-semibold text-foreground">{label}: </strong>
+                      )}
+                      {part}
+                    </dd>
+                  )),
+                )}
               </div>
             ))}
           </dl>

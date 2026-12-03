@@ -118,6 +118,9 @@ export const PRODUCTIVO_INDICATORS = [
   {
     id: 'Pro_soja',
     name: 'Producción base histórica de soja',
+    // How to read it follows "Interpretación:", as productivo's live texts write it.
+    description:
+      'Producción media de soja por hectárea. Interpretación: Valores altos indican una parcela productiva.',
     unit: 't/ha',
     default: true,
     category: 'historic',
