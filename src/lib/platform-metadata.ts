@@ -56,6 +56,11 @@ const platformMetadataSchema = z.object({
   analysis_types: z.array(analysisTypeSchema),
   indicator_categories: z.array(indicatorCategorySchema),
   risk_classes: z.array(z.object({ label: z.string().min(1), color: riskColorSchema })).min(1),
+  // What the disease classes mean, one paragraph each: its bold lead, then the rest.
+  risk_interpretation: z.object({
+    title: z.string().min(1),
+    paragraphs: z.array(z.object({ lead: z.string().min(1), text: z.string().min(1) })).min(1),
+  }),
   indicator_plural_names: z.record(z.string(), z.string().min(1)),
   crops: z.object({
     options: z.array(z.object({ id: z.enum(['soja', 'rice']), name: z.string().min(1) })),
@@ -151,6 +156,12 @@ export const RISK_CLASS_METADATA = METADATA.risk_classes.map(({ label, color }) 
   label,
   tone: colorTone(color),
 }));
+
+/**
+ * How to read sanitario's disease classes, shared by every disease: printed once over the
+ * cards (`RiskInterpretation`), each paragraph opening with its lead in bold.
+ */
+export const RISK_INTERPRETATION = METADATA.risk_interpretation;
 
 /** A general-info fact's name when Todas lists several values, by indicator id (lower case). */
 export const INDICATOR_PLURAL_NAMES: Readonly<Record<string, string>> =

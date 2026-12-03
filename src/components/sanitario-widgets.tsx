@@ -5,8 +5,10 @@ import { AnalysisWidgetCard } from '@/components/analysis-widget-card';
 import { GeneralInfoCard } from '@/components/general-info-card';
 import { ReportAnnex } from '@/components/report-annex';
 import { ReportFooter } from '@/components/report-footer';
+import { RiskInterpretation } from '@/components/risk-interpretation';
 import { WidgetGrid } from '@/components/widget-grid';
 import { generalInfo } from '@/lib/analysis/indicator-cards';
+import { showsDisease } from '@/lib/analysis/risk-interpretation';
 import { useRiesgoWidgets } from '@/lib/analysis/use-riesgo-widgets';
 
 /**
@@ -31,6 +33,8 @@ export function SanitarioWidgets() {
       {analysis.data && (
         <AnalysisPanel busy={analysis.isPlaceholderData}>
           {info.length > 0 && <GeneralInfoCard items={info} />}
+          {/* What Sin riesgo, Moderado and Severo mean, once for all the disease cards. */}
+          {showsDisease(widgets, shown) && <RiskInterpretation />}
           <WidgetGrid>
             {widgets.map((widget) => (
               <AnalysisWidgetCard key={widget.id} widget={widget} />

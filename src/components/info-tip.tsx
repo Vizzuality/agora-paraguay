@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { descriptionParts } from '@/lib/analysis/description-parts';
 import { cn } from '@/lib/utils';
@@ -5,13 +7,15 @@ import { cn } from '@/lib/utils';
 type InfoTipProps = {
   /** The metadata's `description`; nothing renders without one. */
   description?: string | null;
+  /** Paragraphs to show in place of a `description`, for text with its own formatting. */
+  children?: ReactNode;
   /** What the description is about — names the button ("Más información sobre …"). */
   subject: string;
   className?: string;
 };
 
-export function InfoTip({ description, subject, className }: Readonly<InfoTipProps>) {
-  if (!description) return null;
+export function InfoTip({ description, children, subject, className }: Readonly<InfoTipProps>) {
+  if (!description && !children) return null;
 
   return (
     <Popover>
@@ -29,12 +33,13 @@ export function InfoTip({ description, subject, className }: Readonly<InfoTipPro
       </PopoverTrigger>
       {/* The interpretation, when the text has one, reads as a paragraph of its own. */}
       <PopoverContent side="top" className="flex w-64 flex-col gap-2 text-sm leading-5">
-        {descriptionParts(description).map(({ label, text }) => (
-          <p key={text}>
-            {label && <strong className="font-semibold">{label}: </strong>}
-            {text}
-          </p>
-        ))}
+        {children ??
+          descriptionParts(description ?? '').map(({ label, text }) => (
+            <p key={text}>
+              {label && <strong className="font-semibold">{label}: </strong>}
+              {text}
+            </p>
+          ))}
       </PopoverContent>
     </Popover>
   );

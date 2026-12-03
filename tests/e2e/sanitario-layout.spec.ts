@@ -144,6 +144,49 @@ test('the report ends with an annex of the shown indicators, as their info butto
   expect((await annex.boundingBox())!.y).toBeGreaterThan((await footer.boundingBox())!.y);
 });
 
+test('the risk levels are explained once, over the disease cards: a popover on screen, the text on paper', async ({
+  page,
+}) => {
+  await analyseOnRedesign(page, '/analisis/fitosanitario');
+  const main = page.getByRole('main');
+  const interpretation = main.getByRole('region', {
+    name: 'Interpretación de los niveles de riesgo',
+  });
+  const paragraphs = [
+    'Un valor Moderado indica coincidencia parcial o de corta duración con condiciones favorables.',
+    'Un valor Severo señala condiciones persistentes y altamente favorables para la infección y rápida progresión de la enfermedad.',
+    'Sin riesgo indica que no se alcanzaron los umbrales meteorológicos definidos, pero no descarta la presencia de inóculo o síntomas.',
+  ];
+
+  // On screen, one titled line over the disease cards; its info button holds the text.
+  const rust = card(page, 'Phakopsora pachyrhizi');
+  expect((await interpretation.boundingBox())!.y).toBeLessThan((await rust.boundingBox())!.y);
+  await expect(interpretation.getByText(paragraphs[0])).toBeHidden();
+  await interpretation
+    .getByRole('button', { name: 'Más información sobre Interpretación de los niveles de riesgo' })
+    .click();
+  const tip = page.getByRole('dialog');
+  await expect(tip.getByRole('paragraph')).toHaveText(paragraphs);
+  await expect(tip.locator('strong')).toHaveText([
+    'Un valor Moderado',
+    'Un valor Severo',
+    'Sin riesgo',
+  ]);
+  await page.keyboard.press('Escape');
+
+  // The disease's own info text keeps to the disease.
+  await rust.getByRole('button', { name: 'Más información sobre Phakopsora pachyrhizi' }).click();
+  await expect(page.getByRole('dialog')).not.toContainText('Un valor Moderado');
+  await page.keyboard.press('Escape');
+
+  // On paper, the text itself, leads in bold, still over the cards.
+  await page.emulateMedia({ media: 'print' });
+  await expect(interpretation.getByRole('paragraph')).toHaveText(paragraphs);
+  await expect(interpretation.locator('strong').first()).toHaveCSS('font-weight', '600');
+  await expect(interpretation.getByRole('button')).toBeHidden();
+  expect((await interpretation.boundingBox())!.y).toBeLessThan((await rust.boundingBox())!.y);
+});
+
 test('the analysis runs with the default filters, and each change re-runs it', async ({ page }) => {
   const bodies = recordAnalyses(page);
   await analyseOnRedesign(page, '/analisis/fitosanitario');
@@ -234,6 +277,10 @@ test('Personalizar indicadores drops an indicator from the analysis and its card
   expect(bodies.at(-1)?.indicators).not.toContain('asian_rust');
   await expect(page.getByRole('heading', { name: 'Phakopsora pachyrhizi' })).toBeHidden();
   await expect(page.getByRole('heading', { name: 'Información de contexto' })).toBeVisible();
+  // No disease card left: nothing for the risk levels' interpretation to explain.
+  await expect(
+    page.getByRole('heading', { name: 'Interpretación de los niveles de riesgo' }),
+  ).toBeHidden();
 });
 
 test('says why when the indicator list cannot be loaded', async ({ page }) => {
