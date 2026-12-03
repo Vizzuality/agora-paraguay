@@ -491,6 +491,39 @@ test('Restablecer contraseña leaves the login modal for its page, and Iniciar s
   await expect(login).toBeVisible();
 });
 
+test('an info text sets its interpretation apart, under a bold label, in the popover and the annex', async ({
+  page,
+}) => {
+  await analyseOnRedesign(page, '/analisis/productivo');
+  await loginAtGate(page);
+
+  const production = widget(page, 'Producción base histórica de soja');
+  await production
+    .getByRole('button', { name: 'Más información sobre Producción base histórica de soja' })
+    .click();
+  const tip = page.getByRole('dialog');
+  await expect(tip.getByRole('paragraph')).toHaveText([
+    'Producción media de soja por hectárea.',
+    'Interpretación: Valores altos indican una parcela productiva.',
+  ]);
+  await expect(tip.locator('strong')).toHaveText('Interpretación:');
+  await expect(tip.locator('strong')).toHaveCSS('font-weight', '600');
+  await page.keyboard.press('Escape');
+
+  await page.emulateMedia({ media: 'print' });
+  const annex = page.getByRole('main').getByRole('region', { name: 'Anexo' });
+  const entry = annex
+    .getByRole('term')
+    .filter({ hasText: 'Producción base histórica de soja' })
+    .locator('..');
+  await expect(entry.getByRole('definition')).toHaveText([
+    'Producción media de soja por hectárea.',
+    'Interpretación: Valores altos indican una parcela productiva.',
+  ]);
+  await expect(entry.locator('strong')).toHaveText('Interpretación:');
+  await expect(entry.locator('strong')).toHaveCSS('font-weight', '600');
+});
+
 test('Exportar informe lays the report out in one column, every chart inside its widget', async ({
   page,
 }) => {
@@ -539,11 +572,11 @@ test('Exportar informe lays the report out in one column, every chart inside its
   const pixels = await snapshot.evaluate((img: HTMLImageElement) => img.naturalWidth);
   expect(pixels).toBeGreaterThanOrEqual(2 * Math.floor(printed.width));
 
-  // The historic analysis opens a page of its own.
-  await expect(main.getByRole('region', { name: 'Análisis histórico de productividad' })).toHaveCSS(
-    'break-before',
-    'page',
-  );
+  // The historic analysis opens a page of its own (the first region of that name: the
+  // annex has one too).
+  await expect(
+    main.getByRole('region', { name: 'Análisis histórico de productividad' }).first(),
+  ).toHaveCSS('break-before', 'page');
 
   // No summary generated: the AI card stays out of the report.
   await expect(main.getByRole('heading', { name: 'Resumen del análisis' })).toBeHidden();
