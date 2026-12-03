@@ -70,6 +70,23 @@
       "color": "red"
     }
   ],
+  "risk_interpretation": {
+    "title": "Interpretación de los niveles de riesgo",
+    "paragraphs": [
+      {
+        "lead": "Un valor Moderado",
+        "text": "indica coincidencia parcial o de corta duración con condiciones favorables."
+      },
+      {
+        "lead": "Un valor Severo",
+        "text": "señala condiciones persistentes y altamente favorables para la infección y rápida progresión de la enfermedad."
+      },
+      {
+        "lead": "Sin riesgo",
+        "text": "indica que no se alcanzaron los umbrales meteorológicos definidos, pero no descarta la presencia de inóculo o síntomas."
+      }
+    ]
+  },
   "indicator_plural_names": {
     "dpto_code": "Códigos de departamento",
     "dist_code": "Códigos de distrito",
